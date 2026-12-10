@@ -1,0 +1,21 @@
+# Local vault, salt, and experiment output
+/data/
+/capture/
+*.dat
+*.dat.tmp
+salt.bin
+test_salt.bin
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environment and editors
+.env
+.env.*
+.vscode/
+.idea/
