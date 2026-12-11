@@ -1,6 +1,17 @@
 """密码强度检测模块：基于长度、字符种类和规律性进行评分。"""
 import string
 
+# 课程演示用的小型弱口令集合，并非完整的泄露密码库。
+# 统一存小写，检测时忽略大小写和首尾空白；不会修改实际保存的密码。
+COMMON_WEAK_PASSWORDS = frozenset({
+    "123456", "12345678", "123456789", "1234567890", "654321",
+    "111111", "000000", "password", "password1", "password123",
+    "password123!", "p@ssw0rd", "p@ssw0rd123!", "qwerty", "qwerty123",
+    "qwertyuiop", "asdfgh", "zxcvbn", "abc123", "admin", "admin123",
+    "administrator", "administrator123!", "letmein", "welcome", "welcome1",
+    "welcome123", "iloveyou", "monkey", "dragon", "football", "sunshine",
+})
+
 class PasswordChecker:
 
     @staticmethod
@@ -98,6 +109,11 @@ class PasswordChecker:
             score = min(score, 39)
         elif length < 12:
             score = min(score, 69)
+
+        # 常见弱口令即使字符种类丰富也应判为“弱”，保留原有更低分数。
+        if pwd.strip().casefold() in COMMON_WEAK_PASSWORDS:
+            score = min(score, 39)
+            suggestions.append("避免使用常见弱口令，请改用独特的长密码")
 
         # 10. 保证分数始终位于0~100之间
         score = max(0, min(score, 100))

@@ -1,6 +1,6 @@
 # PasswordManager
 
-一个基于 Python 和 Fernet 的本地命令行密码管理器。用户通过主密码解锁密码库，管理网站账号、账户密码和备注。整份密码库加密后存入本地文件。
+一个基于 Python 和 Fernet 的本地密码管理器，提供浏览器图形界面和命令行入口。用户通过主密码解锁密码库，管理网站账号、账户密码和备注。整份密码库加密后存入本地文件。
 
 ## 功能与设计
 
@@ -9,22 +9,29 @@
 - 使用 PBKDF2-HMAC-SHA256 从主密码与 16 字节随机盐派生密钥，使用 Fernet 对整个 JSON 认证加密。保存通过临时文件和原子替换完成，失败时尝试回滚。
 
 ```text
-app.py → checker.py
-       → vault.py → models.py
-                  → crypto_engine.py → pbkdf2.py
+app.py / web_app.py → checker.py
+                    → vault.py → models.py
+                               → crypto_engine.py → pbkdf2.py
 ```
 
 ## 运行
 
-已验证的环境为 Windows PowerShell 和 Python 3.14。在仓库根目录执行以下命令。
+Windows 双击启动：
+
+- **网页图形界面**：[start_web.cmd](start_web.cmd) 启动本地服务并打开浏览器。页面支持鼠标跟随高光、点击波纹和减少动态效果设置。使用结束后，在启动窗口按 Ctrl+C 停止服务。
+- **命令行**：[start_cli.bat](start_cli.bat) 启动 `app.py`，在终端里操作密码库。
+
+启动器使用 Python 3.11 或更新版本，首次运行会创建 `.venv` 并按需联网安装依赖。也可以在仓库根目录手动启动。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe web_app.py
+# 或启动命令行
 .\.venv\Scripts\python.exe app.py
 ```
 
-第一次运行会创建 `data/`，并提示设置至少 15 个字符且评分不低于 70 的主密码。演示请使用虚构记录。程序生成的 `data/salt.bin` 和 `data/vault.dat` 应成对保管，它们由 Git 忽略。
+第一次运行会创建 `data/`，并提示设置至少 15 个字符且评分不低于 70 的主密码。网页与命令行使用同一个 `data/`，请关闭其中一个入口后再使用另一个。程序生成的 `data/salt.bin` 和 `data/vault.dat` 应成对保管，它们由 Git 忽略。
 
 ## 测试
 
@@ -32,7 +39,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-五个模块共 88 个测试方法，覆盖密钥与密文、模型校验、库操作、评分规则及 CLI。用于发布的副本在独立 Python 3.14 环境中安装依赖后重新运行了全部测试，88 项均通过。涉及存储的测试使用临时目录。根目录的 `test_fernet.py` 是早期教学实验，`tests/` 是自动化测试入口。
+测试覆盖加密存储、模型、密码评分、命令行和本地网页接口。涉及存储的测试使用临时目录。根目录的 `test_fernet.py` 是早期教学实验，`tests/` 是自动化测试入口。
 
 ## 项目文档
 
@@ -41,4 +48,4 @@ python -m venv .venv
 - [开发知识总结](docs/learning-notes.md)
 - [测试学习笔记](tests/README.md)
 
-项目按单进程运行设计。三次登录限制只作用于 CLI，密码评分属于启发式规则。当前缺少自动锁定、安全内存擦除和密文回放防护。
+项目按单进程运行设计。CLI 连续三次登录失败后退出，网页对连续失败进行限流，并在闲置 10 分钟后自动锁定。密码评分属于启发式规则。当前缺少安全内存擦除和密文回放防护。

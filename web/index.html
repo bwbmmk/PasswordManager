@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>密匣 · 本地密码库</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+    <symbol id="i-records" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 5v14m3-9h5m-5 4h4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.5"/><path d="m11 11 9 9m-4-4 3-3"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="brand"><i class="signature" aria-hidden="true"></i>密匣</div>
+    <div class="mast-actions">
+      <span class="mode"><i></i><span>本机密码库</span></span>
+      <button id="lock-button" class="quiet" hidden><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>锁定</button>
+    </div>
+  </header>
+  <main id="gate">
+    <div class="safe-face" aria-hidden="true"><span class="screw"></span><div class="dial" aria-hidden="true"><div class="dial-rim"><i class="calibration"></i><i class="dial-face"><b class="keyway"></b></i></div></div><span class="screw"></span></div>
+    <section class="gate-content" aria-labelledby="auth-title">
+      <h1 id="auth-title">正在打开密码库</h1>
+      <p id="auth-description" class="muted"></p>
+      <form id="auth-form" hidden>
+        <label for="master">主密码</label>
+        <div class="input-action"><input id="master" type="password" required maxlength="4096" autocomplete="current-password"><button type="button" id="toggle-master" class="icon-button" title="显示主密码" aria-label="显示主密码"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+        <div id="setup-extra" hidden>
+          <p id="master-strength" class="form-hint" aria-live="polite"></p>
+          <label for="confirm-master">确认主密码</label><input id="confirm-master" type="password" maxlength="4096" autocomplete="new-password">
+        </div>
+        <button id="auth-submit" class="primary wide" type="submit">解锁</button>
+      </form>
+      <p id="auth-error" class="form-error" role="alert"></p>
+    </section>
+  </main>
+  <main id="workspace" hidden>
+    <aside class="directory" aria-labelledby="library-heading">
+      <header class="section-heading">
+        <div class="heading-count"><h1 id="library-heading">账号库</h1><span id="result-count" aria-live="polite"></span></div>
+        <button id="add-button" class="add" title="新增记录" aria-label="新增记录"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </header>
+      <div class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" placeholder="搜索网站或用户名" aria-label="搜索网站或用户名"><kbd>/</kbd></div>
+      <ul id="records-body" class="record-list" aria-label="账号记录"></ul>
+      <p id="empty" class="list-empty" hidden></p>
+    </aside>
+    <section class="inspector" aria-label="账号详情">
+      <button id="back-to-list" class="back quiet"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>账号库</button>
+      <div id="no-selection" class="no-selection"><i class="idle-key"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></i><p id="no-selection-text">暂无记录</p></div>
+      <article id="details" hidden>
+        <header class="identity">
+          <div class="identity-art" aria-hidden="true"><div class="dial" aria-hidden="true"><div class="dial-rim"><i class="calibration"></i><i class="dial-face"><b class="keyway"></b></i></div></div></div>
+          <div class="identity-text"><span id="detail-icon" class="avatar large" aria-hidden="true"></span><h2 id="detail-title"></h2></div>
+        </header>
+        <div class="detail-body">
+          <dl class="credentials">
+            <div class="credential"><dt>用户名</dt><dd><span id="detail-username" class="field-value"></span><button type="button" id="copy-username" class="icon-button" title="复制用户名" aria-label="复制用户名"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div>
+            <div class="credential"><dt>密码 <span class="weak" id="detail-warning" hidden>密码偏弱</span></dt>
+              <dd><code id="detail-password">••••••••••••</code><div class="controls"><button type="button" id="reveal-password" class="icon-button" title="显示密码" aria-label="显示密码"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button><button type="button" id="copy-password" class="icon-button" title="复制密码" aria-label="复制密码"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div></dd></div>
+            <div id="note-row" class="credential note"><dt>备注</dt><dd id="detail-note"></dd></div>
+          </dl>
+          <footer class="detail-actions"><button id="detail-edit" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>编辑记录</button><button id="detail-delete" class="quiet delete-action"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>删除</button></footer>
+        </div>
+      </article>
+    </section>
+  </main>
+  <dialog id="editor" class="sheet" aria-labelledby="editor-title"><form id="entry-form">
+    <header class="dialog-heading"><h2 id="editor-title">新增记录</h2><button type="button" id="close-editor" class="icon-button" title="关闭编辑窗口" aria-label="关闭编辑窗口"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="form-body">
+      <label for="entry-website">网站 / 应用</label><input id="entry-website" autofocus required maxlength="200" autocomplete="off" placeholder="例如：校园邮箱">
+      <label for="entry-username">用户名</label><input id="entry-username" required maxlength="200" autocomplete="off" placeholder="用户名或邮箱">
+      <label for="entry-password">密码</label><div class="input-action"><input id="entry-password" type="password" required maxlength="4096" autocomplete="new-password" placeholder="输入账户密码"><button type="button" id="toggle-entry" class="icon-button" title="显示账户密码" aria-label="显示账户密码"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+      <p id="entry-strength" class="form-hint" aria-live="polite"></p>
+      <label for="entry-note">备注 <span class="muted">可选</span></label><textarea id="entry-note" rows="3" maxlength="4000"></textarea>
+      <p id="editor-error" class="form-error" role="alert"></p>
+    </div>
+    <footer class="sheet-foot"><button id="cancel-editor" type="button" class="quiet">取消</button><button id="save-entry" class="primary" type="submit">保存记录</button></footer>
+  </form></dialog>
+  <dialog id="delete-dialog" class="confirmation" aria-labelledby="delete-title">
+    <h2 id="delete-title">删除这条记录？</h2><p id="delete-description"></p><p class="muted">删除后无法恢复。</p>
+    <p id="delete-error" class="form-error" role="alert"></p>
+    <footer class="sheet-foot"><button id="cancel-delete" class="secondary" autofocus>取消</button><button id="confirm-delete" class="danger">删除</button></footer>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
